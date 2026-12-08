@@ -14,9 +14,7 @@ using namespace ml;
 TEST(ModelTest, CorrectId) {
     Sequential<float> network;
 
-    network.add(
-        std::make_unique<Linear<float>>(2, 1)
-    );
+    network.add(std::make_unique<Linear<float>>(2, 1));
 
     Model model("test_model", std::move(network));
 
@@ -33,9 +31,7 @@ TEST(ModelTest, CorrectForward) {
 
     Sequential<float> network;
 
-    network.add(
-        std::make_unique<Linear<float>>(weights, bias)
-    );
+    network.add(std::make_unique<Linear<float>>(weights, bias));
 
     Model model("linear_model", std::move(network));
 
@@ -56,21 +52,13 @@ TEST(ModelTest, CorrectForward) {
 TEST(ModelTest, EmptyIdThrows) {
     Sequential<float> network;
 
-    network.add(
-        std::make_unique<Linear<float>>(2, 1)
-    );
+    network.add(std::make_unique<Linear<float>>(2, 1));
 
-    EXPECT_THROW(
-        Model("", std::move(network)),
-        std::invalid_argument
-    );
+    EXPECT_THROW(Model("", std::move(network)), std::invalid_argument);
 }
 
 TEST(ModelTest, EmptyNetworkThrows) {
     Sequential<float> network;
 
-    EXPECT_THROW(
-        Model("test_model", std::move(network)),
-        std::invalid_argument
-    );
+    EXPECT_THROW(Model("test_model", std::move(network)), std::invalid_argument);
 }
