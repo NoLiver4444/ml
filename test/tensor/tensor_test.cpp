@@ -398,7 +398,218 @@ TEST(TensorReshapeTest, ReshapeDoesNotChangeData) {
 TEST(TensorReshapeTest, WrongSizeThrows) {
     Tensor<int> tensor({2, 3});
 
-    EXPECT_THROW(tensor.reshape(2, 4), std::invalid_argument);
+    int value = 1;
+
+    for (std::size_t i = 0; i < tensor.size(); ++i) {
+        tensor.data()[i] = value++;
+    }
+
+    const auto* old_data = tensor.data();
+
+    EXPECT_THROW(
+        tensor.reshape(2, 4),
+        std::invalid_argument
+    );
+
+    ASSERT_EQ(tensor.shape().size(), 2);
+    ASSERT_EQ(tensor.strides().size(), 2);
+
+    EXPECT_EQ(tensor.shape()[0], 2);
+    EXPECT_EQ(tensor.shape()[1], 3);
+
+    EXPECT_EQ(tensor.strides()[0], 3);
+    EXPECT_EQ(tensor.strides()[1], 1);
+
+    EXPECT_EQ(tensor.ndim(), 2);
+    ASSERT_EQ(tensor.size(), 6);
+
+    EXPECT_EQ(tensor.data(), old_data);
+
+    for (std::size_t i = 0; i < tensor.size(); ++i) {
+        EXPECT_EQ(tensor.data()[i], i + 1);
+    }
+}
+
+TEST(TensorReshapeTest, BasicReshape2) {
+    Tensor<int> tensor({24});
+
+    int value = 1;
+
+    for (std::size_t i = 0; i < tensor.size(); ++i) {
+        tensor.data()[i] = value++;
+    }
+
+    tensor.reshape({2, 3, 4});
+
+    EXPECT_EQ(tensor.shape().size(), 3);
+    EXPECT_EQ(tensor.strides().size(), 3);
+
+    EXPECT_EQ(tensor.shape()[0], 2);
+    EXPECT_EQ(tensor.shape()[1], 3);
+    EXPECT_EQ(tensor.shape()[2], 4);
+
+    EXPECT_EQ(tensor.strides()[0], 12);
+    EXPECT_EQ(tensor.strides()[1], 4);
+    EXPECT_EQ(tensor.strides()[2], 1);
+
+    EXPECT_EQ(tensor.size(), 24);
+
+    value = 1;
+
+    for (int i = 0; i < 2; ++i) {
+        for (int j = 0; j < 3; ++j) {
+            for (int k = 0; k < 4; ++k) {
+                EXPECT_EQ(tensor(i, j, k), value);
+
+                ++value;
+            }
+        }
+    }
+}
+
+TEST(TensorReshapeTest, BasicReshape3) {
+    Tensor<int> tensor({2, 3, 4});
+
+    int value = 1;
+
+    for (std::size_t i = 0; i < tensor.size(); ++i) {
+        tensor.data()[i] = value++;
+    }
+
+    tensor.reshape({4, 6});
+
+    EXPECT_EQ(tensor.shape().size(), 2);
+    EXPECT_EQ(tensor.strides().size(), 2);
+
+    EXPECT_EQ(tensor.shape()[0], 4);
+    EXPECT_EQ(tensor.shape()[1], 6);
+
+    EXPECT_EQ(tensor.strides()[0], 6);
+    EXPECT_EQ(tensor.strides()[1], 1);
+
+    EXPECT_EQ(tensor.size(), 24);
+
+    value = 1;
+
+    for (int i = 0; i < 4; ++i) {
+        for (int j = 0; j < 6; ++j) {
+            EXPECT_EQ(tensor(i, j), value);
+
+            ++value;
+        }
+    }
+}
+
+TEST(TensorReshapeTest, BasicReshape4) {
+    Tensor<int> tensor({2, 3});
+
+    int value = 1;
+
+    for (std::size_t i = 0; i < tensor.size(); ++i) {
+        tensor.data()[i] = value++;
+    }
+
+    tensor.reshape({1, 2, 3, 1});
+
+    EXPECT_EQ(tensor.shape().size(), 4);
+    EXPECT_EQ(tensor.strides().size(), 4);
+
+    EXPECT_EQ(tensor.shape()[0], 1);
+    EXPECT_EQ(tensor.shape()[1], 2);
+    EXPECT_EQ(tensor.shape()[2], 3);
+    EXPECT_EQ(tensor.shape()[3], 1);
+
+    EXPECT_EQ(tensor.strides()[0], 6);
+    EXPECT_EQ(tensor.strides()[1], 3);
+    EXPECT_EQ(tensor.strides()[2], 1);
+    EXPECT_EQ(tensor.strides()[3], 1);
+
+    EXPECT_EQ(tensor.size(), 6);
+
+    value = 1;
+
+    for (int i = 0; i < 1; ++i) {
+        for (int j = 0; j < 2; ++j) {
+            for (int k = 0; k < 3; ++k) {
+                for (int n = 0; n < 1; ++n) {
+                    EXPECT_EQ(tensor(i, j, k, n), value);
+
+                    ++value;
+                }
+            }
+        }
+    }
+}
+
+TEST(TensorReshapeTest, BasicReshape5) {
+    Tensor<int> tensor({1}, 42);
+
+    tensor.reshape({});
+
+    EXPECT_EQ(tensor.shape().size(), 0);
+    EXPECT_EQ(tensor.strides().size(), 0);
+
+    EXPECT_EQ(tensor.ndim(), 0);
+    ASSERT_EQ(tensor.size(), 1);
+
+    EXPECT_TRUE(tensor.shape().empty());
+    EXPECT_TRUE(tensor.strides().empty());
+
+    EXPECT_FALSE(tensor.empty());
+
+    EXPECT_EQ(tensor(), 42);
+}
+
+TEST(TensorReshapeTest, BasicReshape6) {
+    Tensor<int> tensor({}, 42);
+
+    tensor.reshape({1});
+
+    EXPECT_EQ(tensor.shape().size(), 1);
+    EXPECT_EQ(tensor.strides().size(), 1);
+
+    EXPECT_EQ(tensor.shape()[0], 1);
+
+    EXPECT_EQ(tensor.strides()[0], 1);
+
+    EXPECT_EQ(tensor(0), 42);
+}
+
+TEST(TensorReshapeTest, BasicReshape7) {
+    Tensor<int> tensor({2, 0, 3});
+
+    tensor.reshape({0, 6});
+
+    ASSERT_EQ(tensor.shape().size(), 2);
+    ASSERT_EQ(tensor.strides().size(), 2);
+
+    EXPECT_EQ(tensor.shape()[0], 0);
+    EXPECT_EQ(tensor.shape()[1], 6);
+
+    EXPECT_EQ(tensor.strides()[0], 6);
+    EXPECT_EQ(tensor.strides()[1], 1);
+
+    EXPECT_EQ(tensor.ndim(), 2);
+    EXPECT_EQ(tensor.size(), 0);
+    EXPECT_TRUE(tensor.empty());
+}
+
+TEST(TensorReshapeTest, DataPointerPreserved) {
+    Tensor<int> tensor({24}, 42);
+
+    const auto* old_data = tensor.data();
+
+    tensor.reshape({2, 3, 4});
+
+    EXPECT_EQ(tensor.data(), old_data);
+
+    tensor.reshape({4, 6});
+
+    EXPECT_EQ(tensor.data(), old_data);
+
+    tensor.reshape({24});
+
+    EXPECT_EQ(tensor.data(), old_data);
 }
 
 TEST(TensorFlattenTest, BasicFlatten) {

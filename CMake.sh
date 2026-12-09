@@ -16,3 +16,8 @@ cmake --build --preset debug --target format
 # Иногда проверяем память/UB
 cmake --build --preset asan
 ctest --test-dir build-asan --output-on-failure
+
+
+cmake --preset asan && \
+cmake --build --preset asan -j$(nproc) && \
+ctest --test-dir build-asan --output-on-failure

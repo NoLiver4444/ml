@@ -24,7 +24,7 @@ Tensor<T>::Tensor(const Vector<std::size_t>& shape, const T& value)
 }
 
 template <typename T>
-void Tensor<T>::compute_strides() {
+void Tensor<T>::compute_strides() noexcept {
     std::size_t stride = 1;
 
     for (std::size_t i = shape_.size(); i > 0; --i) {
@@ -168,7 +168,11 @@ void Tensor<T>::reshape(const Vector<std::size_t>& new_shape) {
         throw std::invalid_argument("The size of the new shape does not match the original size");
     }
 
-    shape_ = new_shape;
+    Vector<std::size_t> temp_shape(new_shape);
+    Vector<std::size_t> temp_strides(temp_shape.size());
+
+    shape_.swap(temp_shape);
+    strides_.swap(temp_strides);
 
     compute_strides();
 }

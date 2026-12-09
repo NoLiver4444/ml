@@ -14,7 +14,7 @@ private:
     Vector<std::size_t> shape_;
     Vector<std::size_t> strides_;
 
-    void compute_strides();
+    void compute_strides() noexcept;
 
     std::size_t compute_offset(const Vector<std::size_t>& indices) const;
 
