@@ -22,6 +22,13 @@ private:
 
     Vector<std::size_t> find_place(std::size_t linear) const;
 
+    void validate_shape(const Tensor& other) const;
+
+    template <typename Operation>
+    Tensor& elementwise_inplace(
+        const Tensor& other,
+        Operation op
+    );
 public:
     Tensor();
 

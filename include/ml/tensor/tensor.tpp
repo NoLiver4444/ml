@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <functional>
 #include <stdexcept>
 #include <utility>
 #include <ml/core/vector.hpp>
@@ -266,21 +267,6 @@ void Tensor<T>::fill(const T& value) {
 }
 
 template <typename T>
-Tensor<T> Tensor<T>::operator+(const Tensor& other) const {
-    if (this->shape_ != other.shape_) {
-        throw std::invalid_argument("Tensor shapes do not match");
-    }
-
-    Tensor<T> new_tensor(shape_);
-
-    for (std::size_t i = 0; i < size(); ++i) {
-        new_tensor.data_[i] = this->data_[i] + other.data_[i];
-    }
-
-    return new_tensor;
-}
-
-template <typename T>
 Tensor<T> Tensor<T>::matmul(const Tensor& other) const {
     if (this->ndim() != 2 || other.ndim() != 2) {
         throw std::invalid_argument("Tensor rank != 2");
@@ -305,6 +291,97 @@ Tensor<T> Tensor<T>::matmul(const Tensor& other) const {
     }
 
     return result;
+}
+
+template <typename T>
+void Tensor<T>::validate_shape(const Tensor<T> &other) const {
+    if (ndim() == 0 && size() == 0) {
+        throw std::invalid_argument("Invalid left tensor");
+    }
+
+    if (other.ndim() == 0 && other.size() == 0) {
+        throw std::invalid_argument("Invalid right tensor");
+    }
+    
+    if (shape_ != other.shape_) {
+        throw std::invalid_argument("Tensor shapes do not match");
+    }
+}
+
+template <typename T>
+template <typename Operation>
+Tensor<T>& Tensor<T>::elementwise_inplace(const Tensor& other, Operation op) {
+    validate_shape(other);
+
+    for (std::size_t i = 0; i < size(); ++i) {
+        data_[i] = op(data_[i], other.data_[i]);
+    }
+
+    return *this;
+}
+
+template <typename T>
+Tensor<T> Tensor<T>::operator+(const Tensor& other) const {
+    Tensor<T> new_tensor(*this);
+
+    new_tensor += other;
+
+    return new_tensor;
+}
+
+template <typename T>
+Tensor<T> Tensor<T>::operator-(const Tensor<T>& other) const {
+    Tensor<T> new_tensor(*this);
+
+    new_tensor -= other;
+
+    return new_tensor;
+}
+
+template <typename T>
+Tensor<T> Tensor<T>::operator*(const Tensor<T>& other) const {
+    Tensor<T> new_tensor(*this);
+
+    new_tensor *= other;
+
+    return new_tensor;
+}
+
+template <typename T>
+Tensor<T> Tensor<T>::operator/(const Tensor<T>& other) const {
+    Tensor<T> new_tensor(*this);
+
+    new_tensor /= other;
+
+    return new_tensor;
+}
+
+template <typename T>
+Tensor<T>& Tensor<T>::operator+=(const Tensor<T>& other) {
+    return elementwise_inplace(other, std::plus<T>{});
+}
+
+template <typename T>
+Tensor<T>& Tensor<T>::operator-=(const Tensor<T>& other) {
+    return elementwise_inplace(other, std::minus<T>{});
+}
+
+template <typename T>
+Tensor<T>& Tensor<T>::operator*=(const Tensor<T>& other) {
+    return elementwise_inplace(other, std::multiplies<T>{});
+}
+
+template <typename T>
+Tensor<T>& Tensor<T>::operator/=(const Tensor<T>& other) {
+    validate_shape(other);
+
+    for (const T& value : other.data_) {
+        if (value == T{}) {
+            throw std::domain_error("Division by zero");
+        }
+    }
+
+    return elementwise_inplace(other, std::divides<T>{});
 }
 
 }  // namespace ml
